@@ -29,3 +29,17 @@ Use object `id` to follow references within the current game. `grp_id`
 identifies a card definition/printing (invented local ids in the synthetic
 demo), so multiple objects can share it. If a referenced object is not in the
 visible lists, handle that lookup safely rather than inventing its attributes.
+
+## Optional fields a few mechanics add
+
+Each of these is left out of the object unless it applies, so read it with a
+default.
+
+| Field | Meaning |
+|---|---|
+| `face_down` | `true` on a face-down object (manifest dread, cloak, disguise). Its `grp_id` is then a reserved id that is in no card sheet: 4294967295 for a manifested card, a 2/2 creature with no abilities, and 4294967294 for a cloaked or disguised one, a 2/2 creature with ward {2}. The other fields describe that face-down creature, not the card underneath |
+| `face_down_printing` | The `grp_id` of the card that a face-down object really is, also on a face-down spell's entry in `stack`. Sent only to its controller while the game lasts, so it is on your own face-down objects and never on the opponent's |
+| `saddled` | `true` on a Mount that has been saddled this turn |
+| `case_solved` | `true` on a Case that has been solved |
+| `class_level` | A Class's level, 2 or higher. A Class at level 1 has no such field |
+| `room_doors` | Which doors of a Room are unlocked: `"left"`, `"right"` or `"both"`. A Room with both doors locked has no such field |

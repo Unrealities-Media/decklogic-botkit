@@ -51,8 +51,10 @@ void dls_engine_free(DlsEngine *engine);
 /*
  * Starts a game. spec:
  *   {"decks":[[grp ids],[grp ids]],"seed":N,
- *    "on_play":0, "deal_model":"...", "labels":true}   (last three optional)
+ *    "on_play":0, "deal_model":"...", "labels":true,
+ *    "max_turns":40, "max_decisions":4000}   (all fields after seed optional)
  * "labels":false leaves out each action's human-readable label, for speed.
+ * "max_turns" and "max_decisions" must be positive integers when supplied.
  */
 DlsGame *dls_game_new(const DlsEngine *engine, const char *spec);
 
@@ -108,6 +110,11 @@ int64_t dls_bot_choose(DlsBot *bot, DlsGame *game);
 
 /* The bot's versioned label, e.g. "deep-format-v20". Lives as long as the bot. */
 const char *dls_bot_version(const DlsBot *bot);
+
+/* BOT-192 research telemetry: the reply lookahead's verdict at this bot's
+ * last dls_bot_choose as JSON ({"root_ids","means","wins_over_chosen",
+ * "worlds_scored","switched_to","one"}), or "" when it ran none. */
+const char *dls_bot_last_reply(const DlsBot *bot);
 
 void dls_bot_free(DlsBot *bot);
 

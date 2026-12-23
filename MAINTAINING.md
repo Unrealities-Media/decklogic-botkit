@@ -1,10 +1,10 @@
 # Maintaining botkit releases
 
-The workflow and next-kit host process described here are implemented locally
-but have not been dispatched or published in this audit. Published Windows
-v213 is the tested baseline; it does not provide staged `import` or contextual
-qualification verification. See [intake instructions](registry/README.md) for
-the two supported documentation paths.
+The release workflow checks the public SDK against the DeckLogic source before
+building. Keep [`kit-payload.json`](kit-payload.json) and the generated files in
+the same update when the check reports drift. For a published binary, use the
+instructions bundled with that release. The [intake instructions](registry/README.md)
+also document the historical Windows v213 path.
 
 An engine stamp identifies game semantics. It does not identify the host,
 clients, documentation, or packaging. Releases therefore use
@@ -131,8 +131,7 @@ and compares action answers across two runs. It ignores recorded fixture choices
 and limits each process to ten seconds. This batch-pipe smoke does not measure
 per-decision timing or flushing. It does **not** load a DLL, run a real game,
 qualify a bot, measure strength/latency, or establish engine integration compatibility. The release smoke/integration checks
-remain separate. These proposed hosted jobs have not been dispatched in this
-local audit; passing local commands do not establish hosted-runner success.
+run separately in the release workflow on Windows, Linux and macOS.
 
 Tests use temporary Git repositories and never change real refs. To run the
 smoke test locally, set `DIR` to an unpacked artifact directory, `LIB` to the
@@ -180,7 +179,7 @@ Build output from the private checkout remains in an unprinted, unuploaded
 runner-local log. Failure messages identify the pinned commit, not source
 lines. Identity inspection outputs only stamps, hashes and path names.
 
-This maintenance change has been checked locally against the public Windows
+An earlier maintenance audit checked the public Windows
 v213 DLL: 16 required exports present; sample/clone absent as expected; DEMO
 completed in 258 decisions. A separate local, network-disabled Linux CI-image
 check built the current host/library offline, passed focused registry/transport
@@ -197,7 +196,7 @@ declared minimum on Windows, not every 3.10 patch or the hosted Ubuntu job.
 Public contributor checks also compile `.github/header_smoke.c` as C and C++
 on the Linux job. This checks the public facade/core include contract without
 linking optional functions or requiring private source. Local MSVC compilation
-and the existing Linux CI image both passed; hosted execution remains unrun.
+and the Linux CI image both passed in the earlier maintenance audit.
 
 Assign these roles when integrating a change. This public repository owns
 handwritten clients, starters, optional C API declarations, documentation and

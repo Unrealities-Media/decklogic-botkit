@@ -72,10 +72,10 @@ same engine, pack, ordered deck cohort and evaluation settings; retain the
 host/kit identity, seed schedule and faults/caps too. Read [`COMPATIBILITY.md`](COMPATIBILITY.md)
 before you write much.
 
-The staged-import and contextual-qualification changes described in
-[`MAINTAINING.md`](MAINTAINING.md) are local next-kit work, not features of the
-published v213 host. Use the documentation packaged with your release and
-`botkit --help` to identify its supported commands.
+The generated contracts in this checkout track the DeckLogic commit recorded in
+[`kit-payload.json`](kit-payload.json). If you use a prebuilt host or library,
+follow the documentation packaged with its release and run `botkit --help`
+to identify the commands that build supports.
 
 ## Licence
 
