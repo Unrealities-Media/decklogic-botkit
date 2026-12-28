@@ -265,6 +265,15 @@ These endpoint checks do not detect edits restored between checks or attest
 installed dependencies. Direct `ext:` diagnostics have no admitted source hash.
 Kit releases up to `sim-engine-v281` do not include this guard.
 
+## 6. Draft, Build and whole events (not usable from public files yet)
+
+From the 0.74.0 kit on, the host also has `draft`, `draft-eval`, `build`,
+`build-eval`, `practice` and `championship` (`botkit --help` lists their flags).
+They need a set list for the draft roster (`--roster SETLIST`) and an event
+format file, and neither is in this kit yet. The `roster_<SET>.json` files on
+the pack feed are a different format and are refused. Until those files and
+their examples are published here, use the Pilot workflow above.
+
 ## Files
 
 | Path | What |
