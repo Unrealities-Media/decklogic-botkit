@@ -9,4 +9,4 @@ description = "A decklogic-bot/1 bot in Rust with no simulator dependency: rando
 [workspace]
 
 [dependencies]
-serde_json = "1.0"
+serde_json = "1.0.157"

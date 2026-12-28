@@ -35,10 +35,10 @@ botkit validate --pack sample/demo/sim_DEMO.json --decks decks.json \
 
 On Windows, run these PowerShell commands from this repository's root after
 unpacking the Windows archive there. Use the extracted directory name for
-your release; this example uses `sim-engine-v213`.
+your release; this example uses a placeholder, `<release>`.
 
 ```powershell
-$botkit = '.\decklogic-botkit-sim-engine-v213-windows-x86_64\botkit.exe'
+$botkit = '.\decklogic-botkit-<release>-windows-x86_64\botkit.exe'
 python --version
 & $botkit decks --pack sample/demo/sim_DEMO.json --out decks.json
 & $botkit validate --pack sample/demo/sim_DEMO.json --decks decks.json --bot "ext:python random_bot.py" --cwd examples/python
@@ -52,14 +52,13 @@ It plays 20 games against `random-v1` and requires zero illegal actions,
 timeouts or crashes, then checks latency, determinism and forward
 compatibility.
 
-**Published v213 report limitation:** validation's nested
-`match_report.pack_checksum` is empty. Retain a separately exported card sheet
-(`botkit cards --pack sample/demo/sim_DEMO.json --out cards.json`) and its
-`pack_checksum`, or the same field in `hello.cards` from a match trace. Also
-record the pack file's SHA-256 (PowerShell:
-`Get-FileHash -Algorithm SHA256 sample/demo/sim_DEMO.json`). The file hash and semantic pack checksum are
-different identities; keep both. The local next-kit host fixes this report
-field, but that fix is not in published v213.
+Record the pack's semantic `pack_checksum` (in the validation report, the card
+sheet from `botkit cards --pack sample/demo/sim_DEMO.json --out cards.json`,
+or `hello.cards` in a match trace) and the pack file's SHA-256 (PowerShell:
+`Get-FileHash -Algorithm SHA256 sample/demo/sim_DEMO.json`). The file hash and
+semantic pack checksum are different identities; keep both. Kit releases up to
+`sim-engine-v281` left the report's nested `pack_checksum` empty, so for results
+from those hosts use the card sheet's value.
 
 The runnable examples below continue with the demo. For real-set evaluation,
 follow [PACKS.md](PACKS.md) and export the pack's matching decks first. Demo scores
@@ -128,7 +127,7 @@ is silently not there. Pass tuning parameters as arguments instead:
 | `quick` | A stronger heuristic that also uses activated abilities well |
 | `deep` | The strongest: a heuristic player that checks for lethal and for the opponent's best replies by sampling hands the opponent could hold, drawn from the format's card pool (never its real hand). The report names it by its player version, for example `heuristic-resolve-lethal-...-v25` |
 
-Reference scores on the HOB sample decks (`sim-engine-v213`): the Python
+Historical reference scores on the HOB sample decks (`sim-engine-v213`, not re-measured since): the Python
 example (`simple_bot.py`) scores 0.19 against `deep` and 0.88 against
 `random-v1` (50 pairs, seed 1). A newcomer's one-hour heuristic reached about
 0.32 against `deep`, 0.49 against `quick` and 0.66 against `beginner`.
@@ -216,16 +215,12 @@ botkit register --pack sample/demo/sim_DEMO.json \
 That runs the handshake, 20 games against `random-v1` (zero faults allowed),
 the latency limit, a determinism check, and the forward-compatibility probe
 (more games with fields, an action kind, a question kind and a window no engine has yet), then writes `receipt.json` binding
-your source hash to the engine stamp and pack. With published v213,
-`botkit verify --dir ...` checks the accepted receipt and source integrity;
-it does not establish qualification for a new pack or deck cohort. Registry
-entries require accepted receipts. Direct `--entrant ext:...` entries can also
-play and do not carry registry qualification.
-
-The local, unpublished next-kit host adds staged `import`, contextual
-`verify --pack ... --decks ...`, and qualification settings checks. Follow
-[`registry/README.md`](registry/README.md) for the version-specific intake path;
-do not run next-kit commands against v213.
+your source hash to the engine stamp and pack. Bare `botkit verify --dir ...`
+checks the accepted receipt and source integrity; add `--pack ... --decks ...`
+to check qualification for that pack and deck cohort. Registry entries require
+accepted receipts. Direct `--entrant ext:...` entries can also play and do not
+carry registry qualification. Follow [`registry/README.md`](registry/README.md)
+for the intake path, including staged `import`.
 
 Default validation samples the first ten mirrored deck pairs, not every deck
 or mechanic. Changing the seed changes deals, not the selected deck pairs.
@@ -249,26 +244,35 @@ source hashes.
 
 Intervals use a normal approximation over pair scores, not a calibrated
 small-sample guarantee. One pair or no observed variation can produce numeric
-zero standard errors in raw reports; that is not certainty. The candidate next
-host withholds those intervals in Markdown. Published v213 may still display
-them. Keep faults/caps and full JSON, and use a declared held-out evaluation
+zero standard errors in raw reports; that is not certainty. The host
+withholds those intervals in Markdown (releases up to `sim-engine-v281` still
+display them). Keep faults/caps and full JSON, and use a declared held-out evaluation
 design before treating a ranking as promotion evidence.
 
 `--registry` adds every qualified entry in that directory. `--entrant` adds
 built-in or direct `ext:` opponents; it does not select a registry entry by
 name or directory. Use a dedicated registry for the admitted cohort you want
 to compare, and keep retired or failed entries outside it.
-Keep each registry `name@version` only once in that cohort. The next-host
-candidate refuses duplicate contestant labels before play; two copies of one
+Keep each registry `name@version` only once in that cohort. The host refuses
+duplicate contestant labels before play; two copies of one
 accepted directory must not become indistinguishable ranked opponents.
 
-Freeze the admitted files throughout a comparison. The local next-host
-candidate checks hash-bound source before and after the tournament, refusing
+Freeze the admitted files throughout a comparison. The host checks hash-bound
+source before and after the tournament, refusing
 standings on persistent changes or read failures. Use a fresh output directory
 and retain stderr when a run fails; earlier files are not replaced on failure.
 These endpoint checks do not detect edits restored between checks or attest
 installed dependencies. Direct `ext:` diagnostics have no admitted source hash.
-Published v213 and earlier local archives do not include this follow-up guard.
+Kit releases up to `sim-engine-v281` do not include this guard.
+
+## 6. Draft, Build and whole events (not usable from public files yet)
+
+From the 0.74.0 kit on, the host also has `draft`, `draft-eval`, `build`,
+`build-eval`, `practice` and `championship` (`botkit --help` lists their flags).
+They need a set list for the draft roster (`--roster SETLIST`) and an event
+format file, and neither is in this kit yet. The `roster_<SET>.json` files on
+the pack feed are a different format and are refused. Until those files and
+their examples are published here, use the Pilot workflow above.
 
 ## Files
 

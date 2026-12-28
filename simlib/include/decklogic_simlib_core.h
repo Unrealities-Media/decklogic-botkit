@@ -6,6 +6,11 @@
  * (PROTOCOL.md): a decision carries the same "observation", "question" and
  * "actions" a protocol bot is sent over stdio.
  *
+ * Run games and policy search on a worker with at least 64 MiB stack.
+ * Stack overflow can abort the process. After a panic or a kernel refusal
+ * of an offered action, discard the game and its bots. Only free the handles.
+ * A poisoned game rejects subsequent operations.
+ *
  * Ownership: strings the library returns belong to it. An engine's strings
  * live until the engine is freed; a game's decision string until the next
  * call on that game; dls_info's string forever. Never free them.
@@ -51,8 +56,10 @@ void dls_engine_free(DlsEngine *engine);
 /*
  * Starts a game. spec:
  *   {"decks":[[grp ids],[grp ids]],"seed":N,
- *    "on_play":0, "deal_model":"...", "labels":true}   (last three optional)
+ *    "on_play":0, "deal_model":"...", "labels":true,
+ *    "max_turns":40, "max_decisions":4000}   (all fields after seed optional)
  * "labels":false leaves out each action's human-readable label, for speed.
+ * "max_turns" and "max_decisions" must be positive integers when supplied.
  */
 DlsGame *dls_game_new(const DlsEngine *engine, const char *spec);
 
@@ -68,7 +75,7 @@ const char *dls_game_decision(DlsGame *game);
 /* The seat to act, 0 or 1; -1 once the game is over or on error. */
 int32_t dls_game_seat(DlsGame *game);
 
-/* Answers the outstanding decision with an offered action id. 0, or -1 (game unchanged). */
+/* Answers the outstanding decision with an offered action id. 0, or -1. Invalid ids leave the game unchanged. */
 int32_t dls_game_apply(DlsGame *game, uint32_t id);
 
 /*
@@ -108,6 +115,11 @@ int64_t dls_bot_choose(DlsBot *bot, DlsGame *game);
 
 /* The bot's versioned label, e.g. "deep-format-v20". Lives as long as the bot. */
 const char *dls_bot_version(const DlsBot *bot);
+
+/* BOT-192 research telemetry: the reply lookahead's verdict at this bot's
+ * last dls_bot_choose as JSON ({"root_ids","means","wins_over_chosen",
+ * "worlds_scored","switched_to","one"}), or "" when it ran none. */
+const char *dls_bot_last_reply(const DlsBot *bot);
 
 void dls_bot_free(DlsBot *bot);
 

@@ -55,8 +55,11 @@ class ReleaseState(unittest.TestCase):
         for ref in ("main", "historical-tag", "0123456789abcdef"):
             self.assertFalse(latest_policy("workflow_dispatch", ref))
             self.assertTrue(latest_policy("workflow_dispatch", ref, True))
-        self.assertTrue(latest_policy("schedule", "main"))
-        for event, ref in (("push", "main"), ("schedule", "historical-tag")):
+        for ref in ("v0.74.0", "v1.2.10"):
+            self.assertTrue(latest_policy("workflow_dispatch", ref))
+        for ref in ("v0.74", "v0.74.0-rc1", "0.74.0", "refs/tags/v0.74.0"):
+            self.assertFalse(latest_policy("workflow_dispatch", ref))
+        for event, ref in (("push", "main"), ("schedule", "main"), ("schedule", "v0.74.0")):
             with self.assertRaises(ValueError):
                 latest_policy(event, ref)
         with self.assertRaises(ValueError):

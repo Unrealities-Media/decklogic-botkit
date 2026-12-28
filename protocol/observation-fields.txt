@@ -1,7 +1,7 @@
 # decklogic-bot/1 observation fields: `Struct field field ...`, one per line.
 # Checked by src-tauri/botkit/tests/observation_contract.rs. Removing or
 # renaming a field is a breaking protocol change; adding one is allowed.
-SeatSummary face_down_exile_count graveyard_count hand_count lands_played library_count life mulligans poison_counters seat
-SeatView active board hand on_play opponent revealed seat stack step turn you
-StackView controller grp_id kind source stack_item_id target_objects target_seats target_stack_items token_index
-VisibleObject attached_to attack_defender attack_state blocking board_age controller controller_draws_on_cast damage grp_id id is_creature is_land keywords loyalty mana_value minus_counters mode_controller_draws_on_cast mode_targeted_player_draws_on_cast mode_touches owner plus_counters power prepared summoning_sick tapped targeted_player_draws_on_cast token_index touch toughness transformed ward zone
+SeatSummary face_down_exile_count foretold_cards graveyard_count hand_count lands_played library_count life mulligans poison_counters seat
+SeatView active board hand on_play opponent prior_player_chose_discard resolution_kept_creatures revealed seat stack step turn you
+StackView controller face_down_printing grp_id kind source stack_item_id target_objects target_seats target_stack_items token_index
+VisibleObject age_counters attached_player attached_to attack_defender attack_state bait_counters battlefield_name blight_counters blocking board_age case_solved chorus_counters chosen_card_type chosen_clan class_level conqueror_counters controller controller_draws_on_cast damage decayed_counters dream_counters face_down face_down_printing film_counters fire_counters growth_counters grp_id harnessed ice_counters id incarnation_counters ingenuity_counters invasion_counters is_creature is_land keywords loyalty luck_counters mana_value minus_counters mode_controller_draws_on_cast mode_targeted_player_draws_on_cast mode_touches net_counters owner plus_counters point_counters power prepared protection_colors room_doors saddled shield_counters stash_counters summoning_sick tapped targeted_player_draws_on_cast token_index touch toughness tower_counters transformed void_counters ward ward_mana_alternative zone

@@ -2,33 +2,45 @@
 # Checked by src-tauri/botkit/tests/action_contract.rs. Removing or renaming
 # an entry is a breaking protocol change; adding one is allowed.
 activate ability equip_alt mode payment source targets x
-activate_granted granted mode payment source targets x
+activate_granted equip_alt granted mode payment source targets x
 activate_mana_grant ability grantor grantor_incarnation op source source_incarnation
 activate_paying_life ability life mode payment source targets x
 add_attacker creature defender
 add_block attacker blocker
 assign_combat_damage amount
 assign_top other top
+begin_cast_targets cast
 behold_elf_from_hand card
 behold_elf_permanent permanent
 behold_jace_from_hand card
 behold_jace_permanent permanent
 browse_card_names prefix
-cast additional_cost_choice beam_up_grant card face gift kicked mode origin payment replicate_paid targets x
+cast additional_cost_choice beam_up_grant card face gift kicked mana_symbols mode origin payment phyrexian_life replicate_paid targets x
 choose_attack_subset attackers
+choose_attachment_player player
 choose_card_name name
+choose_card_type card_type
+choose_clan clan
 choose_color color
 choose_counter_kind kind
 choose_counter_replacement effect event step
+choose_damage_replacement effect event
+choose_endure amount create_spirit
 choose_entry_attack_defender defender
 choose_entry_replacement effect index source
 choose_keyword keyword
+choose_library_or_graveyard_search zones
+choose_life_gain_replacement effect event
+choose_mana_activation_reversal reverse
+choose_mill_replacement change event
 choose_number number
 choose_odd_or_even parity
 choose_pile face_up
 choose_stored_choice creature_type
 choose_trigger_order batch entry
 choose_trigger_targets damage_split mode targets
+choose_turn_skip_replacement consume_one_shot
+choose_tutor_destination to_graveyard
 choose_untap object untap
 choose_would_die_replacement effect event
 decline_optional
@@ -36,20 +48,28 @@ decline_take
 done_attacking
 done_blocking
 done_selecting
+foretell card
 keep
 mulligan
 pass
 pay_life amount
 pay_optional_cost
+pay_optional_mana_with_life black_pips mana_symbols x
 pay_ward payment
 pick card
 pick_card_from_outside card
 play_land card
 play_land_from_outside card
+plot card
 put_on_bottom cards
 put_on_library card placement
 remove_counter kind
 search_and_fail
 select_for_proliferate
 select_player_for_proliferate player
+suspend card
 take_life_loss
+turn_disguise_face_up card
+turn_face_up card
+turn_morph_face_up card
+unlock_room door room

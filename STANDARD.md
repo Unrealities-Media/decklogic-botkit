@@ -7,14 +7,22 @@ varied field. Your results depend on your bot, opponent, and engine build.
 
 ## Get the deck file and matching pack
 
-1. Download `standard-decks.json` and the matching pack from **Train a bot**.
-   Save the pack as `sim_STANDARD.json.gz`. The deck file records the pack's
-   corpus, minimum engine ABI, checksum and gzip SHA-256. Compare that SHA-256
-   with `Get-FileHash sim_STANDARD.json.gz` in PowerShell or
-   `shasum -a 256 sim_STANDARD.json.gz` in a Unix shell.
-2. Obtain a [Bot Kit release](https://github.com/Unrealities-Media/decklogic-botkit/releases)
-   with the required engine ABI or newer. Use a host and library from the same
-   release and confirm that `botkit --help` lists `--trace` for trace collection.
+1. Download [`standard-decks.json`](https://unrealities-media.github.io/DeckLogic/standard/standard-decks.json).
+   Download the pack at `pack.file`, relative to the catalog URL, and save it as
+   `sim_STANDARD.json.gz`. Compare `pack.sha256` with the output of
+   `Get-FileHash sim_STANDARD.json.gz` in PowerShell or
+   `shasum -a 256 sim_STANDARD.json.gz` in a Unix shell. If the snapshot URL
+   returns 404 or its digest differs, use a verified copy of that snapshot.
+   To train without the catalog's deck selection, choose a compatible
+   [Standard pack](PACKS.md) and export its own decks with
+   `botkit decks --pack sim_STANDARD.json.gz --out standard-decks.json`.
+2. Check `pack.minAbi` against the `abi` entry in the
+   [release's](https://github.com/Unrealities-Media/decklogic-botkit/releases)
+   `release-manifest.json`. The catalog can advance ahead of published kits.
+   If your kit is too old, use an archived pack and its matching deck file,
+   wait for a compatible kit, or build the host and library from a matching
+   DeckLogic revision if you have source access. Use a host and library from the
+   same build and confirm that `botkit --help` lists `--trace` for `match`.
 3. Each deck's `main` is an array of Arena card IDs with one entry per copy.
    Keep the full pool for matchup variety. To train on a subset, write a new
    JSON file with the same `decks` array containing only the desired entries.
@@ -33,7 +41,7 @@ be new. Each pair uses the same deal and swaps the two bots between seats.
 botkit match --pack sim_STANDARD.json.gz --decks standard-decks.json --a quick --b beginner --pairs 6 --seed 11001 --trace standard-train.jsonl > standard-train-report.json
 ```
 
-Use each decision's acting-seat observation, question, and offered actions as
+Use each decision's observation, question, and offered actions as
 features. Use `chosen_action_id` as the label within that decision's action
 list. If only Quick is your teacher, join the decision's `game` and `seat` to
 that game's `game_end.bot_versions` to select its moves. Keep applied decisions

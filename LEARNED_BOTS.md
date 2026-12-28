@@ -87,8 +87,8 @@ remain separate from source-hash attestation.
    incompatible schemas and missing runtime components in separate copies.
 4. Run public `validate` and inspect every check, fault and cap count. Validation
    measures protocol behavior, latency and replay on a sampled cohort, not strength.
-5. Follow the [version-specific registry process](registry/README.md). With the
-   next-kit host, import the frozen payload, verify its context, and compare
+5. Follow the [version-specific registry process](registry/README.md). With a current
+   host, import the frozen payload, verify its context, and compare
    against selected opponents with retained settings. Check that changing model
    bytes invalidates the admitted receipt.
 

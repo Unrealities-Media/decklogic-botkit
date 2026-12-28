@@ -16,6 +16,7 @@ decision.actions[].action<activate>.targets[].object int
 decision.actions[].action<activate>.targets[].player int
 decision.actions[].action<activate>.x int
 decision.actions[].action<activate_granted>.action string
+decision.actions[].action<activate_granted>.equip_alt bool
 decision.actions[].action<activate_granted>.granted int
 decision.actions[].action<activate_granted>.mode null
 decision.actions[].action<activate_granted>.payment array
@@ -55,6 +56,9 @@ decision.actions[].action<cast>.targets[].player int
 decision.actions[].action<cast>.x int
 decision.actions[].action<choose_keyword>.action string
 decision.actions[].action<choose_keyword>.keyword int
+decision.actions[].action<choose_life_gain_replacement>.action string
+decision.actions[].action<choose_life_gain_replacement>.effect string
+decision.actions[].action<choose_life_gain_replacement>.event int
 decision.actions[].action<choose_trigger_order>.action string
 decision.actions[].action<choose_trigger_order>.batch int
 decision.actions[].action<choose_trigger_order>.entry int
@@ -133,6 +137,7 @@ decision.observation.<objects>[].ward[].amount int
 decision.observation.<objects>[].ward[].cost string
 decision.observation.<objects>[].ward[].pay string
 decision.observation.<objects>[].zone string
+decision.observation.acting_seat int
 decision.observation.active int
 decision.observation.board array
 decision.observation.decision_objects array
@@ -223,6 +228,9 @@ decision.question<keyword_choice>.source int
 decision.question<library_placement>.card int
 decision.question<library_placement>.kind string
 decision.question<library_placement>.seat int
+decision.question<life_gain_replacement>.amount int
+decision.question<life_gain_replacement>.kind string
+decision.question<life_gain_replacement>.seat int
 decision.question<mulligan>.kind string
 decision.question<mulligan>.seat int
 decision.question<mulligan>.taken int

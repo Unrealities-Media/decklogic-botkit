@@ -1,6 +1,10 @@
 # Builds a content-addressed kit release independently of the engine stamp.
 #
-# Once a day (and on demand) it hashes pinned build inputs and the public SDK.
+# Run once per DeckLogic release (dispatch with ref = that release's tag, such as
+# v0.74.0), or on demand for a verify-only build. It hashes pinned build inputs
+# and the public SDK. There is no schedule: a daily build of DeckLogic's main
+# failed every time main added a protocol field before the public payload was
+# re-exported (4-27 December 2026).
 # If this repository has no release for that kit identity, it builds botkit and the
 # simulator library on Linux, Windows and macOS from private DeckLogic, smoke
 # tests each build, and publishes engine-plus-kit-digest releases with every
@@ -23,20 +27,17 @@
 name: Release
 
 on:
-  schedule:
-    - cron: "17 9 * * *" # daily, 09:17 UTC
   workflow_dispatch:
     inputs:
       ref:
-        description: "DeckLogic branch, tag or commit to build"
-        default: main
+        description: "DeckLogic release tag (vX.Y.Z), or a branch/commit for verify-only builds"
         required: true
       verify_only:
         description: "Build and test all platforms without publishing a release"
         type: boolean
         default: false
       promote_latest:
-        description: "Explicitly promote this manual build to Latest (including historical refs)"
+        description: "Promote to Latest even when ref is not a vX.Y.Z release tag (a release tag is promoted anyway)"
         type: boolean
         default: false
         required: true
@@ -49,7 +50,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DECKLOGIC_REF: ${{ inputs.ref || 'main' }}
+  DECKLOGIC_REF: ${{ inputs.ref }}
 
 jobs:
   check:
@@ -280,7 +281,11 @@ jobs:
           python3 -c 'import json,os; m=json.load(open("dist/release-manifest.json")); assert m["kit_sha256"] == os.environ["KIT_DIGEST"]'
           (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
           {
-            echo "Built automatically from DeckLogic \`${SHA::12}\` with Rust 1.99.1."
+            if [[ "$DECKLOGIC_REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Matches DeckLogic $DECKLOGIC_REF (\`${SHA::12}\`), built with Rust 1.99.1."
+            else
+              echo "Built from DeckLogic \`${SHA::12}\` (\`$DECKLOGIC_REF\`, not a DeckLogic release) with Rust 1.99.1."
+            fi
             echo "Public SDK commit: \`$PUBLIC_SHA\`. Kit SHA256: \`$KIT_DIGEST\`."
             echo
             echo "| | |"

@@ -5,8 +5,9 @@ lists downloadable packs. No private repository access or credentials are
 needed. These are separate artifacts from the Botkit release archives; the
 archives include the original synthetic DEMO pack.
 
-For Standard, the [training guide](STANDARD.md) links to the downloadable
-60-card lists and the exact pack staged with them.
+For Standard, the [training guide](STANDARD.md) shows how to match the
+catalog's 60-card lists to a pack or use the decks bundled with a compatible
+pack.
 
 Download a snapshot, retain its manifest and use the same files throughout an
 evaluation. The feed can change. Its `sim_version` identifies the publishing
@@ -48,8 +49,9 @@ example with `curl -fL URL -o FILE`), then use the same host commands.
   deck file. A gzip file hash and semantic pack checksum are different things.
 - The host/release identity, bot source/version, command, settings and reports.
 
-Published v213 validation leaves its nested `pack_checksum` empty; retain the
-card export's checksum or `hello.cards.pack_checksum` from a match trace.
+Kit releases up to `sim-engine-v281` left validation's nested `pack_checksum`
+empty; for their results retain the card export's checksum or
+`hello.cards.pack_checksum` from a match trace.
 Do not combine decks from one pack with another. Do not silently fetch updated
 packs between competitors or compare scores from different engine/pack/cohort
 contexts. Default validation samples a small deck cohort, not every matchup.

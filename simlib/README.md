@@ -33,10 +33,13 @@ by the same contract tests. A bot written for one route reads the other.
 | `dls_game_apply(game, id)` | Answer with an offered action id |
 | `dls_bot_new(game, spec)` | Seat one of our bots: `{"bot":"deep","seat":1,"seed":7}` |
 | `dls_bot_choose(bot, game)` | That bot's pick, **not applied**: play it, or keep it as a training label |
+| `dls_bot_last_reply(bot)` | Reply-lookahead telemetry for the last built-in bot choice, as JSON or an empty string. Available through the current C API |
 | `dls_game_sample(game, spec)` | One world the acting seat cannot tell apart from the game, as a new game from the same decision: `{"seed":N}`, optionally `"knowledge":"format-pool-v1"` with a `"pool"` of grp ids |
 | `dls_game_clone(game)` | An independent copy in the same state |
 
-A decision is the protocol's `decision` message plus `seat`:
+A decision is the protocol's `decision` message plus `seat`, the player who
+chooses the action. If another player is acting, `observation.acting_seat`
+identifies that player.
 
 ```json
 {"type":"decision","n":12,"seat":0,
@@ -46,6 +49,9 @@ A decision is the protocol's `decision` message plus `seat`:
 
 `"labels": false` in the game spec leaves `label` out, which saves time when
 you never read it (it is debug text and changes between builds anyway).
+The current C API also accepts positive `max_turns` and `max_decisions`
+limits in the game spec. Use the header bundled with your library to check
+which options it supports.
 
 Bots: `random`, `beginner`, `quick` and `deep` are the ladder, each with its
 own knowledge of the opponent. Any engine player label (`heuristic-v3`,

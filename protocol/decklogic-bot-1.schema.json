@@ -11,7 +11,16 @@
     { "$ref": "#/$defs/action" },
     { "$ref": "#/$defs/simulate" },
     { "$ref": "#/$defs/simulated" },
+    { "$ref": "#/$defs/model" },
+    { "$ref": "#/$defs/model_result" },
     { "$ref": "#/$defs/game_end" },
+    { "$ref": "#/$defs/draft_start" },
+    { "$ref": "#/$defs/pack" },
+    { "$ref": "#/$defs/pick" },
+    { "$ref": "#/$defs/draft_end" },
+    { "$ref": "#/$defs/build_start" },
+    { "$ref": "#/$defs/deck" },
+    { "$ref": "#/$defs/build_result" },
     { "$ref": "#/$defs/bye" }
   ],
   "$defs": {
@@ -24,6 +33,7 @@
         "protocol": { "const": "decklogic-bot/1" },
         "engine": { "type": "string" },
         "abi": { "type": "integer", "minimum": 0 },
+        "session": { "enum": ["draft", "build", "play"], "description": "Optional: the role this process is started for. Absent means a game (play)." },
         "cards": { "type": "object", "description": "Optional: the decklogic-cards/1 sheet for the pack in play (see PROTOCOL.md, What a card is)." },
         "limits": {
           "type": "object",
@@ -31,13 +41,33 @@
           "properties": {
             "decision_ms": { "type": "integer" },
             "handshake_ms": { "type": "integer" },
+            "pick_ms": { "type": "integer", "description": "Draft sessions: time for one pick." },
+            "build_ms": { "type": "integer", "description": "Build sessions: time to answer build_start." },
             "simulate": {
               "type": "object",
               "description": "Per decision: at most `calls` simulate messages, each applying at most `steps` actions.",
               "properties": { "calls": { "type": "integer", "minimum": 1 }, "steps": { "type": "integer", "minimum": 0 } }
+            },
+            "clock": {
+              "type": "object",
+              "description": "Optional: a per-game chess clock in place of decision_ms. The bank gains increment_ms before each decision and loses the time each answer takes; at zero the game is forfeit.",
+              "required": ["bank_ms"],
+              "properties": { "bank_ms": { "type": "integer", "minimum": 0 }, "increment_ms": { "type": "integer", "minimum": 0 } }
+            },
+            "model": {
+              "type": "object",
+              "description": "Optional: the host's model gateway terms (see the model message).",
+              "required": ["models", "max_tokens", "calls_per_decision"],
+              "properties": {
+                "models": { "type": "array", "items": { "type": "string" } },
+                "max_tokens": { "type": "integer", "minimum": 1 },
+                "calls_per_decision": { "type": "integer", "minimum": 0 },
+                "output_tokens_per_entrant": { "type": "integer", "minimum": 0, "default": 1000000 }
+              }
             }
           }
-        }
+        },
+        "event": { "type": "object", "description": "Optional, at an event: the public part of its format file (name, stage, format, set, pod_size, drafts, rounds, match, top8, scoring, clocks, house_roles). Unknown keys may appear." }
       }
     },
     "ready": {
@@ -48,7 +78,8 @@
         "type": { "const": "ready" },
         "protocol": { "type": "string" },
         "name": { "type": "string", "minLength": 1 },
-        "version": { "type": "string" }
+        "version": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" }, "description": "Optional: the roles this bot fills (draft, build, play). Absent means [\"play\"]." }
       }
     },
     "game_start": {
@@ -61,7 +92,18 @@
         "seat": { "enum": [0, 1] },
         "on_play": { "type": "boolean" },
         "seed": { "type": "integer", "minimum": 0 },
-        "deck": { "type": "array", "items": { "type": "integer" } }
+        "deck": { "type": "array", "items": { "type": "integer" } },
+        "match": {
+          "type": "object",
+          "description": "Optional, at an event: where this game sits in its match, from your side.",
+          "properties": {
+            "stage": { "type": "string" },
+            "round": { "type": "integer", "minimum": 1 },
+            "game": { "type": "integer", "minimum": 1 },
+            "games": { "type": "integer", "minimum": 1 },
+            "score": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2, "description": "Games won so far: yours, then your opponent's." }
+          }
+        }
       }
     },
     "decision": {
@@ -71,6 +113,7 @@
       "properties": {
         "type": { "const": "decision" },
         "n": { "type": "integer", "minimum": 0 },
+        "clock_ms": { "type": "integer", "minimum": 0, "description": "Optional: the time you have for this answer, in milliseconds (sent under a clock or with a model gateway)." },
         "observation": { "type": "object" },
         "question": {
           "type": "object",
@@ -131,6 +174,41 @@
         "actions": { "type": "array" }
       }
     },
+    "model": {
+      "description": "bot to host, optional: ask the host's model gateway (hello.limits.model) while the host waits on any answer; the time counts against that answer",
+      "type": "object",
+      "required": ["type", "id", "request"],
+      "properties": {
+        "type": { "const": "model" },
+        "id": { "type": "integer", "minimum": 0, "description": "Echoed in model_result." },
+        "request": {
+          "type": "object",
+          "description": "Text-only Messages request. No tools, streaming or SDK options.",
+          "required": ["model", "max_tokens", "messages"],
+          "additionalProperties": false,
+          "properties": {
+            "model": { "type": "string" },
+            "max_tokens": { "type": "integer", "minimum": 1 },
+            "messages": { "type": "array" },
+            "system": { "type": ["string", "array"] },
+            "temperature": { "type": "number" },
+            "stop_sequences": { "type": "array", "items": { "type": "string" } },
+            "output_config": { "type": "object" }
+          }
+        }
+      }
+    },
+    "model_result": {
+      "description": "host to bot: the answer to model",
+      "type": "object",
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "const": "model_result" },
+        "id": { "type": "integer", "minimum": 0 },
+        "response": { "type": "object", "description": "An Anthropic Messages response: content, stop_reason, usage." },
+        "error": { "type": "string" }
+      }
+    },
     "game_end": {
       "description": "host to bot",
       "type": "object",
@@ -138,6 +216,101 @@
       "properties": {
         "type": { "const": "game_end" },
         "result": { "enum": ["win", "loss", "draw", "capped"] }
+      }
+    },
+    "draft_start": {
+      "description": "host to bot, draft session",
+      "type": "object",
+      "required": ["type", "event", "set", "seat", "seats", "rounds", "pack_size", "passing", "seed"],
+      "properties": {
+        "type": { "const": "draft_start" },
+        "event": { "type": "string" },
+        "set": { "type": "string" },
+        "seat": { "type": "integer", "minimum": 0 },
+        "seats": { "type": "integer", "minimum": 2 },
+        "rounds": { "type": "integer", "minimum": 1 },
+        "pack_size": { "type": "integer", "minimum": 1 },
+        "passing": { "type": "array", "items": { "enum": ["left", "right"] } },
+        "seed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "pack": {
+      "description": "host to bot, draft session: take one card from `pack`",
+      "type": "object",
+      "required": ["type", "n", "round", "pick", "pack", "picks"],
+      "properties": {
+        "type": { "const": "pack" },
+        "n": { "type": "integer", "minimum": 0 },
+        "round": { "type": "integer", "minimum": 1 },
+        "pick": { "type": "integer", "minimum": 1 },
+        "pack": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "picks": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "clock_ms": { "type": "integer", "minimum": 0, "description": "Optional: the time you have for this answer, in milliseconds (sent under a clock or with a model gateway)." }
+      }
+    },
+    "pick": {
+      "description": "bot to host, draft session",
+      "type": "object",
+      "required": ["type", "n", "card"],
+      "properties": {
+        "type": { "const": "pick" },
+        "n": { "type": "integer", "minimum": 0 },
+        "card": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string", "description": "Optional commentary kept in the draft record (control characters removed, at most 200 characters)." }
+      }
+    },
+    "draft_end": {
+      "description": "host to bot, draft session",
+      "type": "object",
+      "required": ["type", "picks"],
+      "properties": {
+        "type": { "const": "draft_end" },
+        "picks": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "build_start": {
+      "description": "host to bot, build session: build one deck",
+      "type": "object",
+      "required": ["type", "event", "format", "basics", "rules", "seed"],
+      "properties": {
+        "type": { "const": "build_start" },
+        "event": { "type": "string" },
+        "format": { "enum": ["limited", "constructed"] },
+        "pool": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "basics": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "rules": {
+          "type": "object",
+          "required": ["main_min"],
+          "properties": {
+            "main_min": { "type": "integer", "minimum": 1 },
+            "main_max": { "type": "integer", "minimum": 1 },
+            "max_copies": { "type": "integer", "minimum": 1 },
+            "sideboard_max": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "metagame": { "type": "object", "description": "Constructed: {decks: [{id, label, meta_share, main, sideboard?}]}." },
+        "seed": { "type": "integer", "minimum": 0 },
+        "clock_ms": { "type": "integer", "minimum": 0, "description": "Optional: the time you have for this answer, in milliseconds (sent under a clock or with a model gateway)." }
+      }
+    },
+    "deck": {
+      "description": "bot to host, build session",
+      "type": "object",
+      "required": ["type", "main"],
+      "properties": {
+        "type": { "const": "deck" },
+        "main": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "sideboard": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "build_result": {
+      "description": "host to bot, build session: after accepted false, send one more deck",
+      "type": "object",
+      "required": ["type", "accepted"],
+      "properties": {
+        "type": { "const": "build_result" },
+        "accepted": { "type": "boolean" },
+        "reason": { "type": "string" }
       }
     },
     "bye": {

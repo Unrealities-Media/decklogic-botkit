@@ -7,7 +7,8 @@ write a bot that survives the movement.
 
 ## How fast it moves
 
-Measured over the month to 2026-11-10:
+Measured over the month to 2026-11-10 (by late December the engine had
+passed `sim-engine-v490`, ABI 790, with 75 action kinds):
 
 | What | Change in a month |
 |---|---|
@@ -55,9 +56,9 @@ something new within days.
 5. **Record the evaluation context.** Keep `hello.engine`, `hello.abi`,
    `hello.cards.pack_checksum`, host/kit identity, bot versions, ordered deck
    cohort/hash, evaluation settings, seed schedule, sample size, faults and
-   caps. Published v213 leaves validation's nested pack checksum empty: retain
-   the exported card sheet or match hello plus a pack-file SHA-256; see the
-   [guide workaround](GUIDE.md). The local next-kit host fixes that field.
+   caps, plus the pack-file SHA-256. Kit releases up to `sim-engine-v281`
+   leave validation's nested pack checksum empty; for those, retain the
+   exported card sheet or match hello ([guide](GUIDE.md)).
    A tiny sample can have zero empirical standard error without establishing
    certainty or equal strength. Demo scores are execution evidence only.
 6. **Re-validate on every engine update.** Run `botkit validate` against the
@@ -94,7 +95,7 @@ example: 7 new action kinds, TRK gained 100 cards and moved 234
 cards from provisional to real Arena ids, and five HOB and FRA cards changed
 behaviour.
 
-The local next-kit generator additionally compares recorded wire paths and
+The kit-notes generator additionally compares recorded wire paths and
 type sets. Missing historical inventories are reported as unavailable. Neither
 name nor type comparisons prove unchanged field meanings or required/optional
 status; those still need contract tests and maintainer review. Automated kit
