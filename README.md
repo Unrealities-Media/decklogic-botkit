@@ -39,14 +39,14 @@ shows your bot only what its seat may see, rejects illegal answers, enforces
 time limits and scores mirrored pairs:
 
 ```bash
-botkit match --pack sim_TRK.json.gz --decks decks.json \
+botkit match --pack sim_HOB.json.gz --decks decks.json \
   --a "ext:python3 my_bot.py" --b deep --pairs 50 --seed 1
-botkit validate --pack sim_TRK.json.gz --decks decks.json --bot "ext:python3 my_bot.py"
+botkit validate --pack sim_HOB.json.gz --decks decks.json --bot "ext:python3 my_bot.py"
 botkit --help
 ```
 
-`botkit cards --pack sim_TRK.json.gz --out cards.json` writes the card sheet,
-and `botkit decks --pack sim_TRK.json.gz --out decks.json` the decks the pack ships.
+`botkit cards --pack sim_HOB.json.gz --out cards.json` writes the card sheet,
+and `botkit decks --pack sim_HOB.json.gz --out decks.json` the decks the pack ships.
 
 **In-process (training).** Load `decklogic_simlib` (`.dll`, `.so` or `.dylib`)
 and call it from C, Rust, Python or anything with a C interface. A decision is
@@ -63,10 +63,11 @@ the same JSON the stdio protocol sends. See [`simlib/README.md`](simlib/README.m
 
 ## Versions
 
-Each release records its engine stamp and ABI separately: published
-`sim-engine-v213` has ABI `212`. The
-engine changes often, about twice a day in November 2026, as cards and rules
-are added. The protocol only grows within `decklogic-bot/1`: new fields and
+Kit releases follow DeckLogic releases: each one is built from a DeckLogic
+release tag, and its release notes and `release-manifest.json` name that tag,
+the engine stamp and the ABI. Check them with `hello.engine` and `hello.abi`
+before you compare results. The engine changes often between DeckLogic releases
+as cards and rules are added. The protocol only grows within `decklogic-bot/1`: new fields and
 kinds appear, and nothing is renamed or removed. Compare scores with the
 same engine, pack, ordered deck cohort and evaluation settings; retain the
 host/kit identity, seed schedule and faults/caps too. Read [`COMPATIBILITY.md`](COMPATIBILITY.md)
@@ -76,6 +77,10 @@ The generated contracts in this checkout track the DeckLogic commit recorded in
 [`kit-payload.json`](kit-payload.json). If you use a prebuilt host or library,
 follow the documentation packaged with its release and run `botkit --help`
 to identify the commands that build supports.
+
+**A pack newer than your host does not load.** Use the host from the latest
+release with packs from the current feed ([`PACKS.md`](PACKS.md)). Kit releases
+up to `sim-engine-v281` (November 2026) cannot read most current packs.
 
 ## Licence
 

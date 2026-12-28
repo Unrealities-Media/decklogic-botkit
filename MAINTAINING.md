@@ -157,7 +157,15 @@ Rust build products go outside the package, and a local packaged rehearsal
 verified that the SDK file hashes did not change. Public contributor CI compiles
 the Rust library tests without requiring private engine access.
 
-Once deployed, the workflow runs daily or on explicit dispatch. It requires a successful
+The workflow runs only on dispatch, once per DeckLogic release: before
+dispatching, re-export the payload at that release's tag
+(`node bots/export-kit.mjs --dest <this checkout> --write` in DeckLogic at the
+tag), merge it here, then dispatch Release with `ref` set to the tag (for
+example `v0.74.0`). A `vX.Y.Z` ref becomes Latest; any other ref does so only
+with `promote_latest`, and `verify_only` builds without publishing. A daily
+schedule against DeckLogic's main was removed in December 2026: it failed
+whenever main added a protocol field before the payload was re-exported.
+It requires a successful
 paginated GitHub API release listing before deciding that a kit tag is absent;
 authentication, network, and API errors fail closed. The check job requests
 public-repository `contents: write` solely so drafts are visible: GitHub's
@@ -173,7 +181,7 @@ metadata completeness, not downloaded content integrity; operators still
 verify archive/manifest checksums after publication. New identities build all
 platforms and publish only after smoke checks. No automatic delete/rebuild or
 asset overwrite of existing releases occurs.
-Public SDK edits are picked up on the next scheduled or manually requested run.
+Public SDK edits are picked up by the next dispatched release.
 
 Build output from the private checkout remains in an unprinted, unuploaded
 runner-local log. Failure messages identify the pinned commit, not source
@@ -226,7 +234,7 @@ SDK. Exporter success does not replace public documentation or client review.
 | Trigger / owner | Checklist | Recovery |
 |---|---|---|
 | New bot / author and source reviewer | Start with DEMO; review source, dependencies and model provenance; keep logs outside the entry; install dependencies deliberately | Correct the submission before intake; neither author receipts nor `network:false` establish isolation |
-| Reviewed entry / intake maintainer | Follow the version-specific staging path; validate the exact copy; with next-kit, verify current pack/decks/settings before registry play | Keep failed `.botkit-pending-*` copies outside active registry; inspect receipt/errors; existing entries are not replaced |
+| Reviewed entry / intake maintainer | Follow the version-specific staging path; validate the exact copy; verify current pack/decks/settings before registry play | Keep failed `.botkit-pending-*` copies outside active registry; inspect receipt/errors; existing entries are not replaced |
 | Engine, pack, cohort or evaluation settings change / intake maintainer | Retain old artifacts/receipt; requalify unchanged source in a new workspace; use the intended decision timeout | Preserve old qualified environment; keep failures out of new registry; change bot version only when code/weights change |
 | Rules or contract change / engine and SDK owners | Run relevant owner/contract checks; decide compatibility explicitly; update inventories and author notes | Do not bless removed fields or changed meanings as additive updates |
 | Core contract/header/demo change / engine owner | Check allow-listed export, inspect exact payload hashes and relevant contract/demo checks | Refuse removed core functions until engine revisions or an explicit ABI migration agree; regenerate DEMO without private card data |
@@ -236,7 +244,7 @@ SDK. Exporter success does not replace public documentation or client review.
 | Authorized release / operator | Check identity, all platform builds, required exports, header/SDK hashes, DEMO smoke and version-pinned links; report optional absence honestly | API/auth errors stop; reproduce private build failures locally at pinned SHA without public source logs |
 | Published artifact / operator | Verify three archives, aggregate manifest, checksums and intended latest target | Follow explicit incomplete-release recovery below; do not silently replace releases |
 
-The local next-kit receipt now records evaluation settings and admission
+The receipt records evaluation settings and admission
 compares them: handshake/decision durations, all game configuration fields,
 card-sheet hash and probe mode. `register`, `import` and contextual `verify`
 accept `--decision-timeout-ms`. Keep these budgets consistent with the intended
@@ -244,7 +252,7 @@ tournament. Default ten-pair validation remains a sample of the fixed deck
 schedule, not universal qualification or evidence of strength. Record actual
 sample size, caps and faults alongside comparisons.
 
-For next-kit requalification, use the retained old entry as `import --source`
+For requalification, use the retained old entry as `import --source`
 and a fresh context-specific `--registry`, with the new host/pack/decks and
 intended timeout. Import copies the source, discards the copied old receipt,
 qualifies again, and admits only a passing copy. Verify the printed admitted

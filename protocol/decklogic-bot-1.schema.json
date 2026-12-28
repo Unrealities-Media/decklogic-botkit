@@ -61,7 +61,8 @@
               "properties": {
                 "models": { "type": "array", "items": { "type": "string" } },
                 "max_tokens": { "type": "integer", "minimum": 1 },
-                "calls_per_decision": { "type": "integer", "minimum": 0 }
+                "calls_per_decision": { "type": "integer", "minimum": 0 },
+                "output_tokens_per_entrant": { "type": "integer", "minimum": 0, "default": 1000000 }
               }
             }
           }
@@ -180,7 +181,21 @@
       "properties": {
         "type": { "const": "model" },
         "id": { "type": "integer", "minimum": 0, "description": "Echoed in model_result." },
-        "request": { "type": "object", "description": "An Anthropic Messages request body: model, max_tokens, system, messages, output_config." }
+        "request": {
+          "type": "object",
+          "description": "Text-only Messages request. No tools, streaming or SDK options.",
+          "required": ["model", "max_tokens", "messages"],
+          "additionalProperties": false,
+          "properties": {
+            "model": { "type": "string" },
+            "max_tokens": { "type": "integer", "minimum": 1 },
+            "messages": { "type": "array" },
+            "system": { "type": ["string", "array"] },
+            "temperature": { "type": "number" },
+            "stop_sequences": { "type": "array", "items": { "type": "string" } },
+            "output_config": { "type": "object" }
+          }
+        }
       }
     },
     "model_result": {

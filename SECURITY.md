@@ -10,7 +10,7 @@ Hosts that support Linux confinement can apply the controls described below.
 | Control | How |
 |---|---|
 | One process per game | Each game starts fresh process memory. Files and other external state can persist between games |
-| Handshake limit (20 s) and decision limit (5 s, `--decision-timeout-ms`) | A reply timeout forfeits the game. Published v213 can still block while writing to a bot that stops reading; see next-kit changes below |
+| Handshake limit (20 s) and decision limit (5 s, `--decision-timeout-ms`) | A reply timeout forfeits the game. Kit releases up to `sim-engine-v281` can block while writing to a bot that stops reading; see below |
 | Hidden observation fields | The bot receives its seat's `SeatView` and own deck, without the opposing hand or library contents. This alone does not prevent reconstruction from disclosed seeds; see below |
 | Legality | The answer is an index into the offered set; anything else forfeits. A bot cannot construct an illegal move |
 | Scrubbed environment | The child inherits only `PATH`, `SystemRoot`, `TEMP`, `TMP`, `HOME`, `USERPROFILE`, `PYTHONUTF8`. Other environment variables are removed; accessible files and services may still contain credentials |
@@ -23,7 +23,7 @@ Hosts that support Linux confinement can apply the controls described below.
 Current hosts include pipe writes in handshake and decision deadlines, cap
 reply lines at 64 KiB (including newline), and bound queued replies.
 
-Published v213 derives the wire bot seed reversibly from the deal seed. With
+Kit releases up to `sim-engine-v281` derive the wire bot seed reversibly from the deal seed. With
 known deck arrays, that can reveal hidden opening hands through replay. The
 current `independent-public-policy-v1` scheme makes policy randomness
 independent of deal seeds. Public/default deal seeds still permit replay.

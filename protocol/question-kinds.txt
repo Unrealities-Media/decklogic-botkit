@@ -86,6 +86,7 @@ pick_purpose/discarded_land_to_battlefield
 pick_purpose/discover_cast_or_hand
 pick_purpose/distribute_stun_counters
 pick_purpose/dragon_counter_for_color color selected
+pick_purpose/draw_replacement_order
 pick_purpose/empower_jace
 pick_purpose/endure
 pick_purpose/entry_effect_order

@@ -11,11 +11,11 @@ Build from this repository's root with a Rust toolchain:
 cargo build --release --locked --manifest-path examples/rust/Cargo.toml
 ```
 
-## Package for the local next-kit importer on Windows
+## Package for the importer on Windows
 
-The next-kit host is not published yet. Published v213 does not provide the
-staged `import` command or the Windows relative-executable fix used below.
-See [the version-specific registry guide](../../registry/README.md).
+Use a current kit release: releases up to `sim-engine-v281` lack the staged
+`import` command and the Windows relative-executable fix used below. See
+[the registry guide](../../registry/README.md).
 
 Build products under `target` are excluded from imported payloads. Copy the
 distributable executable into `bin` alongside reviewed source and the lockfile.
@@ -37,7 +37,7 @@ with your submission. A reviewer builds deliberately before import; the host
 does not run Cargo, install dependencies or download models. A recipient needs
 the executable's target platform and system libraries, not a Rust installation.
 
-With the next-kit host available as `./botkit.exe`:
+With the host available as `./botkit.exe`:
 
 ```powershell
 ./botkit.exe decks --pack sample/demo/sim_DEMO.json --out demo-decks.json

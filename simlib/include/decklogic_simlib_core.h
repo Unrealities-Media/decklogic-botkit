@@ -6,6 +6,11 @@
  * (PROTOCOL.md): a decision carries the same "observation", "question" and
  * "actions" a protocol bot is sent over stdio.
  *
+ * Run games and policy search on a worker with at least 64 MiB stack.
+ * Stack overflow can abort the process. After a panic or a kernel refusal
+ * of an offered action, discard the game and its bots. Only free the handles.
+ * A poisoned game rejects subsequent operations.
+ *
  * Ownership: strings the library returns belong to it. An engine's strings
  * live until the engine is freed; a game's decision string until the next
  * call on that game; dls_info's string forever. Never free them.
@@ -70,7 +75,7 @@ const char *dls_game_decision(DlsGame *game);
 /* The seat to act, 0 or 1; -1 once the game is over or on error. */
 int32_t dls_game_seat(DlsGame *game);
 
-/* Answers the outstanding decision with an offered action id. 0, or -1 (game unchanged). */
+/* Answers the outstanding decision with an offered action id. 0, or -1. Invalid ids leave the game unchanged. */
 int32_t dls_game_apply(DlsGame *game, uint32_t id);
 
 /*

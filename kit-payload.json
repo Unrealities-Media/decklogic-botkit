@@ -1,16 +1,16 @@
 {
   "schema": "decklogic-kit-payload/1",
-  "source_commit": "1eb72066b19d7f9e41620dfdaeae92811507ec3f",
-  "payload_sha256": "bf89802fabc63741697e6361552e3a9ee955656ceef574256d5b53694fe2f69d",
+  "source_commit": "432633278faa33581cf242d51c36bf8c9e9bfd9d",
+  "payload_sha256": "c64db604b7387e2440ce00393efad299ac82376da175278f316feb967bbb3922",
   "files": {
-    "protocol/decklogic-bot-1.schema.json": "320eb83de731e5ce5ebc70ffc3e06f991db08f8abec44a4fe647b545aa1611b1",
+    "protocol/decklogic-bot-1.schema.json": "f31e139abda55c32d92686bdab54a0f98f5435a6b3fa512a8a436a6e365fd619",
     "protocol/action-kinds.txt": "1ec6b65c33b0c96600b7e2e1e9699275be23ad8e2fc064c27cebcf7d65e39c51",
-    "protocol/question-kinds.txt": "0a9eb0983ddf910032d9d412a3d625a202dae8ec612f1ade12b02c3de9b5602d",
+    "protocol/question-kinds.txt": "a490149cc8bcb02f2ccbcd926a4daa4381fb857b6081f6ce40bf13dc3134bfa6",
     "protocol/observation-fields.txt": "d35470ada5088f92aef1c3e0d67630227f0f2d634d5db777a7063b95a75081bc",
     "protocol/OBSERVATIONS.md": "a8604a9a13aa511e6fc82bdb7a42227eabec6a2ab1aa490130d3cb8bfaabbc47",
     "protocol/wire-shapes.txt": "6a3afb78cc3f0a4952325f56337c494137a7a4c01f0ec234ee5c73a3aa19ed21",
     "protocol/synthetic-transcript.txt": "555a43591ba123e20cb8da4e8f2bb475135b80f45e4df4d75aa247a147327b9e",
-    "simlib/include/decklogic_simlib_core.h": "1bbfbe33b55d1d76f56f3e105c7eefc20c7604b7d7551c8571b3f2751d7b6a6a",
+    "simlib/include/decklogic_simlib_core.h": "6d1900e30c5af181997451f01183e51c1d1d26aba47fc972b3cbfeef572c4c6d",
     "sample/demo/sim_DEMO.json": "b1fbb40edf7128d0d35a94d9a79b0c25d0a6d5127c2da07a3c26170475407e1d",
     "sample/demo/decks.json": "a0b34bbf291c13332bf3e79099e2c6865fa3b23c1cae5c05130aa9236ff27c7e",
     "sample/demo/README.md": "e2cbc2a10391c3552f70d9255d5bb80071ba987dde358a5569d08a1d48007b56"

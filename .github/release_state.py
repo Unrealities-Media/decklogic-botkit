@@ -1,5 +1,6 @@
 """Read-only release metadata gate; never repairs or mutates a release."""
 import argparse
+import re
 import json
 from pathlib import Path
 
@@ -56,13 +57,15 @@ def classify(pages, tag):
     return "complete"
 
 
+RELEASE_TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+")
+
+
 def latest_policy(event, private_ref, manual_promote=False):
+    """A kit built from a DeckLogic release tag becomes Latest; any other ref only on request."""
     if type(manual_promote) is not bool:
         raise ValueError("Promotion must be a boolean")
     if event == "workflow_dispatch":
-        return manual_promote
-    if event == "schedule" and private_ref == "main":
-        return True
+        return manual_promote or RELEASE_TAG.fullmatch(private_ref or "") is not None
     raise ValueError("Unsupported release event/ref policy")
 
 
